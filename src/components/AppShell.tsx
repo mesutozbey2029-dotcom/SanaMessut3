@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { BookOpen, LogIn, LogOut, GraduationCap, Settings, Trash2, RotateCcw, ChevronDown, type LucideIcon } from 'lucide-react';
 import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import ConfirmModal from '@/components/ConfirmModal';
 import StickyHeader from '@/components/StickyHeader';
 import { AppHeaderProvider, type AppHeaderState } from '@/contexts/AppHeaderContext';
@@ -84,8 +85,49 @@ export default function AppShell({ activeTab, onTabChange, closePanels, children
   }, []);
 
   useEffect(() => {
-    panelCloseRef.current = activeTab === 'games' && closePanels ? closePanels : null;
-  }, [activeTab, closePanels]);
+    panelCloseRef.current = closePanels ?? null;
+  }, [closePanels]);
+
+  // Tarayıcı/PWA tarafında sistem geri tuşu sayfa geçmişi üzerinden gelir.
+  // Her alt sayfa/panel için bir geçmiş kaydı tutulur; popstate ile aynı
+  // hiyerarşi uygulanır. Kök ekranda geçmiş kaydı olmadığından varsayılan
+  // davranış (uygulamadan çıkış) oluşur.
+  const historyDepthRef = useRef(0);
+  const programmaticPopRef = useRef(false);
+
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) return;
+    const onPopState = () => {
+      if (programmaticPopRef.current) {
+        programmaticPopRef.current = false;
+        return;
+      }
+      if (backRef.current || panelCloseRef.current) {
+        historyDepthRef.current = Math.max(0, historyDepthRef.current - 1);
+        (backRef.current ?? panelCloseRef.current)?.();
+      }
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const hasPageBack = !!pageHeader?.onBack;
+  const hasPanelClose = !!closePanels;
+
+  useEffect(() => {
+    if (Capacitor.isNativePlatform()) return;
+    const desired = (hasPageBack ? 1 : 0) + (hasPanelClose ? 1 : 0);
+    const current = historyDepthRef.current;
+    if (desired === current) return;
+    if (desired > current) {
+      for (let i = current; i < desired; i += 1) window.history.pushState({ smNav: i + 1 }, '');
+      historyDepthRef.current = desired;
+    } else {
+      programmaticPopRef.current = true;
+      window.history.go(desired - current);
+      historyDepthRef.current = desired;
+    }
+  }, [hasPageBack, hasPanelClose]);
 
   useEffect(() => {
     const root = document.documentElement;
