@@ -55,10 +55,24 @@ export default function AppShell({ activeTab, onTabChange, closePanels, children
   // Telefonun sistem geri tuşu: üstteki geri tuşuyla aynı hiyerarşiyi izler.
   // 1) Aktif sayfanın geri işlemi varsa (oyun, kelime listesi vb.) onu yap.
   // 2) Sayfa içinde açık panel/ayar varsa onu kapat.
-  // 3) Ana menüde (oyunlar sayfası) uygulamadan çık.
+  // 3) Listeler/Kelimeler veya Ayarlar ana ekranındaysa Oyunlar menüsüne dön.
+  // 4) Oyunlar ana menüsünde uygulamadan çık.
   const backRef = useRef<(() => void) | null>(null);
   const panelCloseRef = useRef<(() => void) | null>(null);
   backRef.current = pageHeader?.onBack ?? null;
+
+  const activeTabRef = useRef(activeTab);
+  activeTabRef.current = activeTab;
+  const onTabChangeRef = useRef(onTabChange);
+  onTabChangeRef.current = onTabChange;
+
+  const handleRootBack = () => {
+    if (activeTabRef.current !== 'games') {
+      onTabChangeRef.current('games');
+      return true;
+    }
+    return false;
+  };
 
   useEffect(() => {
     let cleanup: (() => void) | undefined;
@@ -74,6 +88,7 @@ export default function AppShell({ activeTab, onTabChange, closePanels, children
           panelCloseRef.current();
           return;
         }
+        if (handleRootBack()) return;
         void CapacitorApp.exitApp();
       });
       listener.then((handle) => { if (cancelled) { void handle.remove(); } else { cleanup = () => { void handle.remove(); }; } });
@@ -89,9 +104,9 @@ export default function AppShell({ activeTab, onTabChange, closePanels, children
   }, [closePanels]);
 
   // Tarayıcı/PWA tarafında sistem geri tuşu sayfa geçmişi üzerinden gelir.
-  // Her alt sayfa/panel için bir geçmiş kaydı tutulur; popstate ile aynı
-  // hiyerarşi uygulanır. Kök ekranda geçmiş kaydı olmadığından varsayılan
-  // davranış (uygulamadan çıkış) oluşur.
+  // Her sekme/alt sayfa/panel için bir geçmiş kaydı tutulur; popstate ile aynı
+  // hiyerarşi uygulanır. Yalnızca Oyunlar ana menüsünde, hiç kayıt kalmadığında
+  // varsayılan davranış (uygulamadan çıkış) oluşur.
   const historyDepthRef = useRef(0);
   const programmaticPopRef = useRef(false);
 
@@ -102,10 +117,16 @@ export default function AppShell({ activeTab, onTabChange, closePanels, children
         programmaticPopRef.current = false;
         return;
       }
-      if (backRef.current || panelCloseRef.current) {
-        historyDepthRef.current = Math.max(0, historyDepthRef.current - 1);
-        (backRef.current ?? panelCloseRef.current)?.();
+      historyDepthRef.current = Math.max(0, historyDepthRef.current - 1);
+      if (backRef.current) {
+        backRef.current();
+        return;
       }
+      if (panelCloseRef.current) {
+        panelCloseRef.current();
+        return;
+      }
+      handleRootBack();
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -116,7 +137,7 @@ export default function AppShell({ activeTab, onTabChange, closePanels, children
 
   useEffect(() => {
     if (Capacitor.isNativePlatform()) return;
-    const desired = (hasPageBack ? 1 : 0) + (hasPanelClose ? 1 : 0);
+    const desired = (activeTab !== 'games' ? 1 : 0) + (hasPageBack ? 1 : 0) + (hasPanelClose ? 1 : 0);
     const current = historyDepthRef.current;
     if (desired === current) return;
     if (desired > current) {
@@ -127,7 +148,7 @@ export default function AppShell({ activeTab, onTabChange, closePanels, children
       window.history.go(desired - current);
       historyDepthRef.current = desired;
     }
-  }, [hasPageBack, hasPanelClose]);
+  }, [activeTab, hasPageBack, hasPanelClose]);
 
   useEffect(() => {
     const root = document.documentElement;
