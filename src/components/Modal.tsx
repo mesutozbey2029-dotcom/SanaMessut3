@@ -34,7 +34,7 @@ export default function Modal({ title, onClose, children, maxWidthClass = 'max-w
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative flex max-h-[92vh] w-full ${maxWidthClass} flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl animate-modal-in`}
+        className={`native-modal-dialog relative flex max-h-[92vh] w-full ${maxWidthClass} flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl animate-modal-in`}
       >
         <div className="flex items-center justify-between gap-4 border-b border-slate-200 px-6 py-4">
           <h2 className="text-lg font-bold text-slate-900">{title}</h2>
@@ -47,7 +47,7 @@ export default function Modal({ title, onClose, children, maxWidthClass = 'max-w
             <X className="h-5 w-5" />
           </button>
         </div>
-        <div className="overflow-y-auto px-6 py-5">{children}</div>
+        <div className="native-modal-content overflow-y-auto px-6 py-5">{children}</div>
       </div>
     </div>
   );

@@ -89,7 +89,7 @@ export default function GameSession({ gameId, words, questionLibrary, onExit, on
       )}
 
       <GameTopBar title={definition.title} current={questionIndex + 1} total={questions.length} onExit={onExit} />
-      <div className="mx-auto min-h-0 w-full max-w-3xl flex-1 overflow-hidden px-2 pb-16 pt-2 sm:px-4 sm:pb-20 sm:pt-3">
+      <div className="native-game-content mx-auto min-h-0 w-full max-w-3xl flex-1 overflow-hidden px-2 pb-16 pt-2 sm:px-4 sm:pb-20 sm:pt-3">
         <div className="flex h-full flex-col justify-start overflow-hidden">
           {renderQuestion(question, questionIndex, questionProps)}
         </div>

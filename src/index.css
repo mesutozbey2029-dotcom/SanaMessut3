@@ -20,3 +20,19 @@
 .skeleton-shimmer {
   animation: skeleton-shimmer 1.5s ease-in-out infinite;
 }
+
+.capacitor-native .native-modal-dialog {
+  max-height: calc(92dvh - var(--safe-area-inset-top) - var(--safe-area-inset-bottom));
+  margin-bottom: var(--safe-area-inset-bottom);
+}
+
+.capacitor-native .native-modal-content {
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-bottom: calc(1.25rem + var(--safe-area-inset-bottom));
+}
+
+.capacitor-native .native-game-content {
+  padding-bottom: calc(var(--safe-area-inset-bottom) + 6rem);
+}
