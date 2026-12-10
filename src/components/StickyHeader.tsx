@@ -22,7 +22,7 @@ export default function StickyHeader({ title, onBack, subtitle, right }: StickyH
             <ArrowLeft className="h-5 w-5" aria-hidden="true" />
           </button>
         )}
-        <h1 className="pointer-events-none absolute left-1/2 top-1/2 max-w-[55%] -translate-x-1/2 -translate-y-1/2 truncate text-center text-lg font-bold text-blue-800 sm:max-w-[60%] sm:text-xl">
+        <h1 className="pointer-events-none absolute left-1/2 top-1/2 max-w-[calc(100%_-_5rem)] -translate-x-1/2 -translate-y-1/2 truncate text-center text-lg font-bold text-blue-800 sm:max-w-[calc(100%_-_7rem)] sm:text-xl">
           {title}
         </h1>
         {(subtitle || right) && (

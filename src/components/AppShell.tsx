@@ -21,13 +21,13 @@ interface Tab {
 
 export const TABS: Tab[] = [
   { id: 'games', label: 'Oyunlar', icon: GraduationCap },
-  { id: 'categories', label: 'Listeler ve Kelimeler', icon: BookOpen },
+  { id: 'categories', label: 'Kelime Listeleri', icon: BookOpen },
   { id: 'settings', label: 'Ayarlar', icon: Settings },
 ];
 
 const TAB_TITLES: Record<TabId, string> = {
   games: 'Oyunlar',
-  categories: 'Listeler ve Kelimeler',
+  categories: 'Kelime Listeleri',
   settings: 'Ayarlar',
 };
 
@@ -175,6 +175,30 @@ export default function AppShell({ activeTab, onTabChange, closePanels, children
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <AppHeaderProvider value={updatePageHeader}>
         {!hideChrome && <StickyHeader title={pageHeader?.title ?? TAB_TITLES[activeTab]} onBack={pageHeader?.onBack} />}
+
+        {!hideChrome && (
+          <nav className="hidden border-b border-slate-200 bg-white/95 md:block" aria-label="Ana menü">
+            <div className="mx-auto flex max-w-6xl items-center justify-center gap-2 px-6 py-3">
+              {TABS.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => onTabChange(tab.id)}
+                    aria-current={isActive ? 'page' : undefined}
+                    className={`inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
+                      isActive ? 'bg-blue-100 text-blue-800' : 'text-slate-600 hover:bg-blue-50 hover:text-blue-800'
+                    }`}
+                  >
+                    <tab.icon className="h-4.5 w-4.5" />
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        )}
 
         <main
           className={hideChrome
